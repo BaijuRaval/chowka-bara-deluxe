@@ -1089,3 +1089,6 @@ html, body {
     padding: 18px 16px;
   }
 }
+
+/* hide turn status + music button */
+.cb-turn-pill, #btn-toggle-music { display: none !important; }

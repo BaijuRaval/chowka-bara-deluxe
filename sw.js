@@ -1,4 +1,4 @@
-const CACHE = 'chowka-bara-v1';
+const CACHE = 'chowka-bara-v2';
 const ASSETS = [
   './', './index.html', './manifest.json',
   './dist/bundle.js', './dist/bundle.css',

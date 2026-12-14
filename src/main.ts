@@ -80,6 +80,7 @@ class ChowkaBaraApp {
     this.buildShell();
     this.registerWindowHandle();
     this.bindGlobalInput();
+    this.setupBackButton();
 
     // Render live title backdrop immediately without waiting on async storage
     this.titleBoard.renderPreviewBoard();
@@ -398,7 +399,7 @@ class ChowkaBaraApp {
 
   private applySettings(): void {
     soundManager.setSoundEnabled(this.settings.soundEnabled);
-    soundManager.setMusicEnabled(this.settings.musicEnabled);
+    soundManager.setMusicEnabled(false);
     this.particles.setEnabled(this.settings.animationsEnabled);
     this.cowrieTray.setAnimationsEnabled(this.settings.animationsEnabled);
     this.playBoard.setOptions({
@@ -433,10 +434,30 @@ class ChowkaBaraApp {
 
   private showScreen(name: ScreenName): void {
     this.screen = name;
+    if (name !== 'title' && (history.state as { root?: boolean } | null)?.root) {
+      history.pushState({ app: true }, '');
+    }
     for (const [key, el] of Object.entries(this.screenEls)) {
       el.classList.toggle('active', key === name);
     }
     this.syncWindowHandle();
+  }
+
+  private setupBackButton(): void {
+    history.replaceState({ root: true }, '');
+    window.addEventListener('popstate', () => {
+      if (this.screen === 'title') return;
+      if (this.screen === 'playing') {
+        this.setPaused(!this.paused);
+        history.pushState({ app: true }, '');
+        return;
+      }
+      if (this.screen === 'tutorial' || this.screen === 'rules') {
+        this.showScreen(this.previousScreen === 'playing' ? 'playing' : 'title');
+        return;
+      }
+      this.showScreen('title');
+    });
   }
 
   private setPaused(paused: boolean): void {

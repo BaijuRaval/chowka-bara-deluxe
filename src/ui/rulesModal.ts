@@ -73,7 +73,6 @@ export class RulesModal {
             <h3 class="cb-subheading">Audio &amp; Visuals</h3>
             <div class="cb-toggle-grid">
               ${this.renderToggle('soundEnabled', 'Sound Effects', 'Shell clatter, hops, captures & fanfares', this.settings.soundEnabled)}
-              ${this.renderToggle('musicEnabled', 'Ambient Music', 'Calm traditional instrumental loop', this.settings.musicEnabled)}
               ${this.renderToggle('animationsEnabled', 'Smooth Animations', 'Tumbling cowrie shells & hopping tokens', this.settings.animationsEnabled)}
               ${this.renderToggle('showPathHints', 'Move Path Hints', 'Highlight legal destinations & path trails', this.settings.showPathHints)}
             </div>

@@ -7094,7 +7094,6 @@
             <h3 class="cb-subheading">Audio &amp; Visuals</h3>
             <div class="cb-toggle-grid">
               ${this.renderToggle("soundEnabled", "Sound Effects", "Shell clatter, hops, captures & fanfares", this.settings.soundEnabled)}
-              ${this.renderToggle("musicEnabled", "Ambient Music", "Calm traditional instrumental loop", this.settings.musicEnabled)}
               ${this.renderToggle("animationsEnabled", "Smooth Animations", "Tumbling cowrie shells & hopping tokens", this.settings.animationsEnabled)}
               ${this.renderToggle("showPathHints", "Move Path Hints", "Highlight legal destinations & path trails", this.settings.showPathHints)}
             </div>
@@ -7206,6 +7205,7 @@
       this.buildShell();
       this.registerWindowHandle();
       this.bindGlobalInput();
+      this.setupBackButton();
       this.titleBoard.renderPreviewBoard();
       this.showScreen("title");
       const [loadedSettings, loadedStats] = await Promise.all([loadSettings(), loadStats()]);
@@ -7480,7 +7480,7 @@
     }
     applySettings() {
       soundManager.setSoundEnabled(this.settings.soundEnabled);
-      soundManager.setMusicEnabled(this.settings.musicEnabled);
+      soundManager.setMusicEnabled(false);
       this.particles.setEnabled(this.settings.animationsEnabled);
       this.cowrieTray.setAnimationsEnabled(this.settings.animationsEnabled);
       this.playBoard.setOptions({
@@ -7510,10 +7510,29 @@
     }
     showScreen(name) {
       this.screen = name;
+      if (name !== "title" && history.state && history.state.root) {
+        history.pushState({ app: true }, "");
+      }
       for (const [key, el] of Object.entries(this.screenEls)) {
         el.classList.toggle("active", key === name);
       }
       this.syncWindowHandle();
+    }
+    setupBackButton() {
+      history.replaceState({ root: true }, "");
+      window.addEventListener("popstate", () => {
+        if (this.screen === "title") return;
+        if (this.screen === "playing") {
+          this.setPaused(!this.paused);
+          history.pushState({ app: true }, "");
+          return;
+        }
+        if (this.screen === "tutorial" || this.screen === "rules") {
+          this.showScreen(this.previousScreen === "playing" ? "playing" : "title");
+          return;
+        }
+        this.showScreen("title");
+      });
     }
     setPaused(paused) {
       this.paused = paused;
